@@ -596,6 +596,24 @@ function isEmpty(path: string) {
   return files.length === 0 || (files.length === 1 && files[0] === '.git')
 }
 
+
+const removeFileSync = (filePath: string) => {
+  // fs.rmSync(filePath, { force: true, recursive: true });
+  // 处理中文目录和文件
+  const stats = fs.statSync(filePath)
+  if (stats.isDirectory()) {
+    const items = fs.readdirSync(filePath)
+    for (const item of items) {
+      const itemPath = path.join(filePath, item)
+      removeFileSync(itemPath) // 递归删除子项
+    }
+    // 删除空目录
+    fs.rmdirSync(filePath)
+  } else {
+    fs.unlinkSync(filePath)
+  }
+}
+
 function emptyDir(dir: string) {
   if (!fs.existsSync(dir)) {
     return
@@ -605,6 +623,8 @@ function emptyDir(dir: string) {
       continue
     }
     fs.rmSync(path.resolve(dir, file), { recursive: true, force: true })
+    // 递归可以删除
+    // removeFileSync(path.resolve(dir,file)) 
   }
 }
 
